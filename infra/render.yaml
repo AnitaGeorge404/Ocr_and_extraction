@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ocr-pipeline-backend
+    env: docker
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+  - type: web
+    name: ocr-pipeline-frontend
+    env: docker
+    rootDir: frontend
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        sync: false
+
