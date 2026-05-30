@@ -1,0 +1,40 @@
+Metadata-Version: 2.4
+Name: ocr-pipeline-backend
+Version: 0.1.0
+Summary: Production-grade OCR and extraction backend
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi<1.0.0,>=0.115.0
+Requires-Dist: uvicorn[standard]<1.0.0,>=0.30.0
+Requires-Dist: pydantic<3.0.0,>=2.8.0
+Requires-Dist: pydantic-settings<3.0.0,>=2.3.0
+Requires-Dist: sqlalchemy<3.0.0,>=2.0.31
+Requires-Dist: alembic<2.0.0,>=1.13.2
+Requires-Dist: psycopg[binary]<4.0.0,>=3.2.1
+Requires-Dist: python-multipart<1.0.0,>=0.0.9
+Requires-Dist: pillow<11.0.0,>=10.4.0
+Requires-Dist: opencv-python-headless<5.0.0,>=4.10.0
+Requires-Dist: numpy<3.0.0,>=2.0.1
+Requires-Dist: pypdfium2<5.0.0,>=4.30.0
+Requires-Dist: httpx<1.0.0,>=0.27.0
+Requires-Dist: slowapi<1.0.0,>=0.1.9
+Requires-Dist: python-slugify<9.0.0,>=8.0.4
+Requires-Dist: pydantic-extra-types<3.0.0,>=2.9.0
+Provides-Extra: ocr
+Requires-Dist: paddleocr>=2.8.1; extra == "ocr"
+Provides-Extra: dev
+Requires-Dist: pytest<9.0.0,>=8.3.2; extra == "dev"
+Requires-Dist: pytest-asyncio<1.0.0,>=0.23.8; extra == "dev"
+Requires-Dist: pytest-cov<6.0.0,>=5.0.0; extra == "dev"
+Requires-Dist: mypy<2.0.0,>=1.11.1; extra == "dev"
+Requires-Dist: black<25.0.0,>=24.8.0; extra == "dev"
+Requires-Dist: isort<6.0.0,>=5.13.2; extra == "dev"
+
+# OCR Pipeline Backend
+
+Run the backend with:
+
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+

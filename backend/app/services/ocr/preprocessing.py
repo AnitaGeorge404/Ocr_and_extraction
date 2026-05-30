@@ -3,6 +3,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
+from PIL import UnidentifiedImageError
 import pypdfium2 as pdfium
 
 from app.schemas.pipeline import PreprocessedPage
@@ -40,18 +41,25 @@ class ImagePreprocessor:
         return results
 
     def _load_pages(self, source: Path) -> list[Image.Image]:
-        if source.suffix.lower() == ".pdf":
-            pdf = pdfium.PdfDocument(str(source))
-            rendered_pages: list[Image.Image] = []
-            for page_index in range(len(pdf)):
-                page = pdf.get_page(page_index)
-                bitmap = page.render(scale=2)
-                pil_image = bitmap.to_pil().convert("RGB")
-                rendered_pages.append(pil_image)
-                page.close()
-            pdf.close()
-            return rendered_pages
-        return [Image.open(source).convert("RGB")]
+        try:
+            if source.suffix.lower() == ".pdf":
+                pdf = pdfium.PdfDocument(str(source))
+                rendered_pages: list[Image.Image] = []
+                for page_index in range(len(pdf)):
+                    page = pdf.get_page(page_index)
+                    bitmap = page.render(scale=2)
+                    pil_image = bitmap.to_pil().convert("RGB")
+                    rendered_pages.append(pil_image)
+                    page.close()
+                pdf.close()
+                if not rendered_pages:
+                    raise ValueError("The PDF does not contain any renderable pages.")
+                return rendered_pages
+            return [Image.open(source).convert("RGB")]
+        except UnidentifiedImageError as exc:
+            raise ValueError("The uploaded image could not be read. Please upload a valid PNG or JPEG.") from exc
+        except Exception as exc:
+            raise ValueError("The uploaded document could not be processed.") from exc
 
     def _deskew(self, image: np.ndarray) -> np.ndarray:
         coords = np.column_stack(np.where(image > 0))

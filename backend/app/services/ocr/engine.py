@@ -1,6 +1,9 @@
 from pathlib import Path
+import logging
 
 from app.schemas.pipeline import OCRPayload, PreprocessedPage
+
+logger = logging.getLogger(__name__)
 
 
 class PaddleOCREngine:
@@ -14,7 +17,8 @@ class PaddleOCREngine:
             from paddleocr import PaddleOCR
 
             self._engine = PaddleOCR(use_angle_cls=True, lang="en")
-        except Exception:
+        except Exception as exc:
+            logger.exception("PaddleOCR failed to initialize; using fallback OCR mode.")
             self._engine = False
 
     def extract(self, pages: list[PreprocessedPage]) -> OCRPayload:
@@ -80,4 +84,3 @@ class PaddleOCREngine:
             ],
             average_confidence=0.0,
         )
-

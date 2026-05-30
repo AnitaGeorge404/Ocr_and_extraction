@@ -47,7 +47,23 @@ class DocumentService:
             document_ids.append(document.id)
             if not first_job_id:
                 first_job_id = job.id
-            await self.pipeline.run(document, job)
+            try:
+                await self.pipeline.run(document, job)
+            except ValueError as exc:
+                document.status = "failed"
+                job.status = "failed"
+                job.error_message = str(exc)
+                self.db.commit()
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            except Exception as exc:
+                document.status = "failed"
+                job.status = "failed"
+                job.error_message = "Unexpected processing error."
+                self.db.commit()
+                raise HTTPException(
+                    status_code=500,
+                    detail="The document upload succeeded, but processing failed on the server.",
+                ) from exc
 
         self.db.commit()
         return JobResponse(job_id=first_job_id, status="processing", document_ids=document_ids)
